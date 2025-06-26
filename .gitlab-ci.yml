@@ -9,8 +9,6 @@ variables:
 # 🧱 Étape build
 build-backend:
   stage: build
-  tags:
-    - minikube
   script:
     - echo "🏗️ Build du backend Spring Boot"
     - cd PFE_backend
@@ -21,8 +19,6 @@ build-backend:
 
 build-frontend:
   stage: build
-  tags:
-    - minikube
   script:
     - echo "🏗️ Build du frontend Angular"
     - cd careerTrackerAngular
@@ -35,16 +31,12 @@ build-frontend:
 # ✅ Étape test
 test-backend:
   stage: test
-  tags:
-    - minikube
   script:
     - cd PFE_backend
     - ./mvnw test
 
 test-frontend:
   stage: test
-  tags:
-    - minikube
   script:
     - cd careerTrackerAngular
     - npm install
@@ -53,8 +45,6 @@ test-frontend:
 # 🚀 Étape de déploiement sur minikube
 deploy:
   stage: deploy
-  tags:
-    - minikube
   script:
     - echo "📤 Push des images Docker vers le registre local (si nécessaire)"
     # - docker push guizani/backend:msg
