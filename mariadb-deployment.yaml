@@ -1,0 +1,79 @@
+# PVC pour MariaDB
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mariadb-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+---
+# ConfigMap avec le fichier de configuration personnalisé
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mariadb-custom-config
+data:
+  my_custom.cnf: |
+    [mysqld]
+    port=3315
+---
+# Deployment de MariaDB
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mariadb
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mariadb
+  template:
+    metadata:
+      labels:
+        app: mariadb
+    spec:
+      containers:
+        - name: mariadb
+          image: bitnami/mariadb:latest
+          env:
+            - name: MARIADB_ROOT_PASSWORD
+              value: "rootpassword"
+            - name: MARIADB_DATABASE
+              value: "moodle"
+            - name: MARIADB_USER
+              value: "moodle"
+            - name: MARIADB_PASSWORD
+              value: "moodlepass"
+          ports:
+            - containerPort: 3315
+          volumeMounts:
+            - mountPath: /bitnami/mariadb
+              name: mariadb-storage
+            - mountPath: /opt/bitnami/mariadb/conf/my_custom.cnf
+              subPath: my_custom.cnf
+              name: mariadb-config
+      volumes:
+        - name: mariadb-storage
+          persistentVolumeClaim:
+            claimName: mariadb-pvc
+        - name: mariadb-config
+          configMap:
+            name: mariadb-custom-config
+            items:
+              - key: my_custom.cnf
+                path: my_custom.cnf
+---
+# Service pour exposer MariaDB sur le port 3315
+apiVersion: v1
+kind: Service
+metadata:
+  name: mariadb
+spec:
+  selector:
+    app: mariadb
+  ports:
+    - port: 3315
+      targetPort: 3315

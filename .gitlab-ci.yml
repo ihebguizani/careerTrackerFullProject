@@ -1,0 +1,74 @@
+stages:
+  - build
+  - test
+  - deploy
+
+variables:
+  DOCKER_DRIVER: overlay2
+
+# 🧱 Étape build
+build-backend:
+  stage: build
+  tags:
+    - minikube
+  script:
+    - echo "🏗️ Build du backend Spring Boot"
+    - cd PFE_backend
+    - ./mvnw clean package -DskipTests
+    - echo "📦 Construction de l'image Docker backend"
+    - docker build -t guizani/backend:msg .
+    - docker images
+
+build-frontend:
+  stage: build
+  tags:
+    - minikube
+  script:
+    - echo "🏗️ Build du frontend Angular"
+    - cd careerTrackerAngular
+    - npm install
+    - npm run build
+    - echo "📦 Construction de l'image Docker frontend"
+    - docker build -t guizani/frontend:rev .
+    - docker images
+
+# ✅ Étape test
+test-backend:
+  stage: test
+  tags:
+    - minikube
+  script:
+    - cd PFE_backend
+    - ./mvnw test
+
+test-frontend:
+  stage: test
+  tags:
+    - minikube
+  script:
+    - cd careerTrackerAngular
+    - npm install
+    - npm run test -- --watch=false --browsers=ChromeHeadless
+
+# 🚀 Étape de déploiement sur minikube
+deploy:
+  stage: deploy
+  tags:
+    - minikube
+  script:
+    - echo "📤 Push des images Docker vers le registre local (si nécessaire)"
+    # - docker push guizani/backend:msg
+    # - docker push guizani/frontend:rev
+
+    - echo "🔧 Déploiement Kubernetes"
+    - kubectl apply -f mariadb-deployment.yaml
+    - kubectl apply -f moodle-deployment.yaml
+    - cd PFE_backend
+    - kubectl apply -f mysql-secret.yaml
+    - kubectl apply -f mysql-configmap.yaml
+    - kubectl apply -f mysql-deployment.yaml
+    - cd ..
+    - cd careerTrackerAngular
+    - kubectl apply -f frontend-deployment.yaml
+    - echo "✅ Services déployés :"
+    - kubectl get svc
