@@ -1,0 +1,72 @@
+@startuml
+
+' Personnalisation visuelle
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam ArrowColor Black
+skinparam classFontColor Black
+
+' Définition des classes
+class Utilisateur {
+  Long id
+  String nomUtilisateur
+  String prenom
+  String nom
+  String motDePasse
+  boolean actif
+  String email
+  String imageProfil
+  --
+  List<String> competences
+}
+
+class Role {
+  Integer id
+  String nomRole
+}
+
+class Projet {
+  Long id
+  String nomProjet
+  String description
+  String competencesRequises
+}
+
+class Poste {
+  Long id
+  String nomPoste
+  String description
+  String competencesRequises
+}
+
+class Notification {
+  Long id
+  String idCours
+  String idUtilisateur
+  String message
+  boolean estLue
+  LocalDateTime date
+}
+
+class RecommandationCours {
+  Long id
+  int idCours
+  String titreCours
+  LocalDateTime dateRecommandation
+}
+
+' Relations
+
+Utilisateur --> Role : possède >
+Utilisateur "1" --> "0..*" Projet : réalise >
+Utilisateur "1" --> "0..*" Poste : occupe >
+Projet --> Utilisateur : assigné à
+Poste --> Utilisateur : assigné à
+
+RecommandationCours "1" --> "1" Utilisateur : recommandé à
+RecommandationCours "1" --> "1" Utilisateur : recommandé par
+
+RecommandationCours --> Notification : déclenche >
+Notification --> Utilisateur : notifie >
+
+@enduml

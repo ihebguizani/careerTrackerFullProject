@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fastapi-recommendation
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: fastapi-recommendation
+  template:
+    metadata:
+      labels:
+        app: fastapi-recommendation
+    spec:
+      containers:
+        - name: fastapi-container
+          image: guizani/fastapi-recommendation:latest  # Remplace avec ton image DockerHub ou locale
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8000
+          volumeMounts:
+            - mountPath: /app/recommandation
+              name: csv-volume
+      volumes:
+        - name: csv-volume
+          hostPath:
+            path: /home/vboxuser/careerTrackerProject/recommandation_IA/recommandation
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fastapi-recommendation-service
+spec:
+  type: NodePort
+  selector:
+    app: fastapi-recommendation
+  ports:
+    - protocol: TCP
+      port: 8000
+      targetPort: 8000
+      nodePort: 30080

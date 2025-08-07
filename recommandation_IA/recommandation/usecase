@@ -1,0 +1,28 @@
+@startuml
+actor Employe
+actor Manager
+actor Administrateur
+
+Employe --> (Consulter les formations depuis Moodle)
+Employe --> (Suivre les parcours de formation)
+Employe --> (Consulter son tableau de bord personnel)
+Employe --> (Modifier son profil)
+Employe --> (Visualiser les recommandations IA)
+
+Manager --> Employe
+Manager --> (Ajouter un nouvel employé)
+Manager --> (Attribuer un poste et un projet à un employé)
+Manager --> (Accéder au tableau de bord de l’équipe)
+Manager --> (Recommander automatiquement des formations IA)
+Manager --> (Recommander manuellement des formations)
+Manager --> (Suivre les performances de l’équipe)
+Manager --> (Valider les étapes du parcours d’intégration)
+
+Administrateur --> Manager
+Administrateur --> (Gérer les comptes utilisateurs et rôles)
+Administrateur --> (Configurer l’intégration avec Moodle)
+Administrateur --> (Consulter les tableaux de bord globaux)
+Administrateur --> (Gérer les postes et projets)
+Administrateur --> (Maintenance et configuration du système)
+
+@enduml
